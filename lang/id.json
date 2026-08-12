@@ -1,0 +1,5 @@
+{
+  "welcome": "Selamat datang di Harust",
+  "description": "Kerangka Kerja Web Full-Stack dengan kenyamanan Laravel dan performa Rust.",
+  "greetings": "Halo, %{name}!"
+}

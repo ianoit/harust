@@ -1,174 +1,139 @@
-# Harust Framework 🦀
-
-**Harust** is a high-performance **Rust** microservice framework designed for **Laravel/Lumen** developers. It provides the developer experience (DX) of Eloquent and Lumen's routing, but with the type safety and speed of Rust.
-
-> **Philosophy**: "Feels like Lumen, Runs like Rust."
-
-## 🚀 Key Features
-
-*   **Lumen-like Architecture**: Structure familiar to PHP developers (`app/Http`, `routes/`, `database/`).
-*   **"Eloquent" ORM**: Powered by [SeaORM](https://www.sea-ql.org/SeaORM/), featuring Active Record pattern, Relationships, and Migrations.
-*   **Multi-Database Support**: Native support for **PostgreSQL**, **MySQL**, and **SQLite** (Polyglot Persistence).
-*   **Middleware System**: Global middleware, Route Groups, and standard `Before/After` logic.
-*   **Strict Typing**: No runtime reflection. All errors are caught at compile time or explicitly handled.
-*   **Central Exception Handling**: All errors mapped to standardized JSON API responses.
-*   **High Performance**: Built on `Tokio` (Async Runtime) and `Axum` (Web Server).
-
-## 📂 Project Structure
-
-```text
-harust/
-├── app/
-│   ├── Exceptions/         # Central Error Handling
-│   ├── Http/
-│   │   ├── Controllers/    # Request Handlers
-│   │   └── Middleware/     # Auth, Logging, etc.
-│   ├── Models/             # Active Record Models (User, Post)
-│   └── Providers/          # DI Container (AppState)
-├── bin/                    # CLI Tools (Artisan)
-├── config/                 # Configuration Logic
-├── database/               # DB Connection & Migrations
-├── routes/                 # Route Definitions (api.rs)
-├── .env                    # Environment Variables
-├── Cargo.toml              # Dependencies
-└── main.rs                 # Application Entry Point (Kernel)
-```
-
-## 🛠️ Getting Started
-
-### 1. Prerequisites
-*   Rust (latest stable)
-*   PostgreSQL / MySQL / SQLite
-
-### 2. Configuration (`.env`)
-Copy the example environment file and configure your databases.
-
-```ini
-RUST_LOG=debug
-DATABASE_URL=postgres://user:pass@localhost:5432/harust_db
-DB_MYSQL_URL=mysql://user:pass@localhost:3306/secondary_db
-DB_SQLITE_URL=sqlite://./local.db
-```
-
-### 3. Run the Server
-Use the **Artisan** CLI wrapper or standard cargo command.
-
-```bash
-# Via Artisan (Recommended)
-cargo run --bin artisan serve
-
-# Native Cargo
-cargo run --bin harust
-```
-
-Server runs at `http://127.0.0.1:8000`.
+<div align="center">
+  <h1>Harust</h1>
+  <p><strong>Kerangka kerja web Rust bergaya Laravel.</strong></p>
+  <p>Bawa pengalaman Developer Experience (DX) yang mulus ke dunia sistem terkompilasi tingkat rendah dengan SeaORM, Redis, WebSockets, dan CLI Artisan.</p>
+</div>
 
 ---
 
-## 📖 Usage Guide
+## Mengapa Harust Dibuat?
 
-### 1. "Eloquent" ORM (Active Record)
+Saat membangun aplikasi web (*full-stack app*) dengan Rust, pengembang sering kali dihadapkan pada dilema: Rust menawarkan performa mentah yang luar biasa dan keamanan memori tanpa *garbage collector*, namun **Developer Experience (DX)**-nya sering kali terasa berat. Anda harus merakit *router*, *middleware*, koneksi basis data, *caching*, dan otentikasi dari nol menggunakan puluhan *crate* yang berbeda.
 
-Harust uses **SeaORM** wrapped to feel like Eloquent.
+Di ekosistem PHP, **Laravel** menyelesaikan masalah ini dengan menyediakan segalanya di dalam kotak (*batteries-included*). **Harust lahir untuk membawa keajaiban Laravel ke dalam ekosistem Rust.** 
 
-**Defining a Model (`app/Models/user.rs`)**
-```rust
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Deserialize, Serialize, Validate)]
-#[sea_orm(table_name = "users")]
-pub struct Model {
-    #[sea_orm(primary_key)]
-    pub id: i32,
-    pub name: String,
-    pub email: String,
-    // ...
-}
-```
+Harust mengabstraksi kompleksitas (*boilerplate*) dari *Axum*, *SeaORM*, dan *Redis*, memberikan Anda arsitektur MVC yang bersih, sistem CLI (Artisan), dan alat-alat produktivitas instan tanpa mengorbankan kecepatan atau keamanan tipe data (*type safety*) khas Rust.
 
-**Using in Controller (`app/Http/Controllers/user_controller.rs`)**
-```rust
-// GET /users
-pub async fn index(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
-    // Equivalent: User::orderBy('id', 'desc')->get();
-    let users = user::Entity::find()
-        .order_by_desc(user::Column::Id)
-        .all(&state.db.default)
-        .await?;
+---
 
-    Ok(Json(json!(users)))
-}
+## Fitur Utama
 
-// POST /users
-pub async fn store(State(state): State<AppState>, Json(payload): Json<user::Model>) -> Result<Json<Value>, AppError> {
-    // Equivalent: $user = new User($payload); $user->save();
-    let new_user = user::ActiveModel {
-        name: Set(payload.name),
-        email: Set(payload.email),
-        ..Default::default()
-    };
-    
-    let res = new_user.insert(&state.db.default).await?;
-    Ok(Json(json!(res)))
-}
-```
+- 🚀 **Arsitektur MVC Bawaan**: Struktur folder yang jelas (`app/Http/Controllers`, `app/Models`) langsung dari kotak.
+- 🗄️ **SeaORM Integration**: ORM asinkron penuh dengan *Query Builder*, Relasi, dan Migrasi.
+- 🛠️ **Artisan CLI**: Hasilkan *Controller*, *Model*, dan *Migration* secara otomatis melalui terminal.
+- 🔐 **Keamanan Lapis Baja**: Perlindungan CSRF, *Rate Limiting*, CORS, dan Enkripsi Kata Sandi terintegrasi.
+- 🍪 **Otentikasi Terpadu**: Dukungan *Session* berbasis Redis untuk Web dan JWT terenkripsi untuk API.
+- ⚡ **Redis Terdistribusi**: Abstraksi *Cache* dan *Queue Worker* persisten yang siap untuk *Horizontal Scaling*.
+- 🌐 **WebSockets**: Penyiaran data *real-time* (*Broadcasting*) terintegrasi.
+- ⏱️ **Task Scheduler**: Atur pekerjaan kron harian/menitan langsung dari kode, tanpa menyentuh *crontab* peladen.
+- 🎨 **Tampilan & SPA**: Mendukung *Server-Side Rendering* (Tera) dan *Single Page Application* (Inertia.js + React + Vite).
+- 🛠️ **Tinker REPL**: Konsol interaktif (menggunakan mesin Rhai) untuk bereksperimen dengan aplikasi Anda secara *live*.
 
-### 2. Routing & Middleware (`routes/api.rs`)
+---
 
-Routing supports grouping and middleware layering, just like Lumen.
+## Mulai Cepat (Quick Start)
 
-```rust
-pub fn routes(state: AppState) -> Router<AppState> {
-    // Protected Routes Group
-    let protected = Router::new()
-        .route("/users", get(user_controller::index))
-        .route_layer(middleware::from_fn(Middleware::auth_middleware)); // ->middleware('auth')
+### 1. Instalasi
 
-    // Public Routes
-    let public = Router::new()
-        .route("/login", post(auth_controller::login));
-
-    Router::new()
-        .merge(public)
-        .merge(protected)
-}
-```
-
-### 3. Multiple Databases
-
-Access different connections via the `state` object.
-
-```rust
-// Access Default (Postgres)
-let db = &state.db.default;
-
-// Access MySQL
-let mysql = state.db.connection(Some("mysql"));
-
-// Usage
-let log = Log::ActiveModel { ... };
-log.insert(mysql).await?;
-```
-
-### 4. CLI Tools ("Artisan")
-
-Harust includes a basic CLI helper.
+Harust menggunakan arsitektur *workspace* standar Rust. Klon repositori ini dan masuk ke direktori:
 
 ```bash
-# Create a new Controller
-cargo run --bin artisan make:controller ProductController
+git clone https://github.com/username/harust.git
+cd harust
+```
 
-# Create a new Model
-cargo run --bin artisan make:model Product
+### 2. Konfigurasi Lingkungan
 
-# Run Migrations (Wrapper)
+Salin berkas `.env.example` menjadi `.env` dan atur konfigurasi basis data Anda:
+
+```bash
+cp .env.example .env
+```
+
+### 3. Migrasi Database
+
+Harust dilengkapi dengan CLI *Artisan*. Jalankan migrasi untuk membuat tabel dasar:
+
+```bash
 cargo run --bin artisan migrate
 ```
 
-## ⚠️ Trade-offs (Rust vs PHP)
+### 4. Hello World (Membuat Controller)
 
-1.  **Strictness**: You cannot access properties dynamically (`$user->something`). You must define structs.
-2.  **Compilation**: You must compile (`cargo build`) before running. No "edit and refresh" instant feedback loop (though `cargo watch` helps).
-3.  **Async**: You must use `.await` on all Database calls.
+Gunakan *Artisan* untuk membuat *Controller* baru:
+
+```bash
+cargo run --bin artisan make:controller HomeController
+```
+
+Buka `app/Http/Controllers/home_controller.rs` dan tambahkan logika:
+
+```rust
+use axum::response::IntoResponse;
+use harust_framework::state::AppState;
+use std::sync::Arc;
+
+pub async fn index(state: axum::extract::State<Arc<AppState>>) -> impl IntoResponse {
+    "Hello World dari Harust!"
+}
+```
+
+Daftarkan di `routes/web.rs` dan jalankan server:
+
+```bash
+cargo run --bin harust
+```
+
+Server Anda kini berjalan di `http://127.0.0.1:3000`!
 
 ---
 
-License: MIT
+## Dokumentasi Lengkap
+
+Untuk panduan mendalam, silakan baca dokumentasi kami:
+
+- **Memulai**:
+  - [Instalasi](docs/getting-started/installation.md)
+  - [Aplikasi Pertama](docs/getting-started/first-app.md)
+  - [Struktur Proyek](docs/getting-started/project-structure.md)
+- **Konsep Inti**:
+  - [Arsitektur & SOLID](docs/concepts/architecture.md)
+  - [Routing & Middleware](docs/concepts/routing.md)
+  - [Dependency Injection](docs/concepts/dependency-injection.md)
+- **Tutorial & Panduan**:
+  - [Membangun REST API](docs/tutorials/rest-api.md)
+  - [Otentikasi & Keamanan](docs/tutorials/authentication.md)
+  - [Deployment (Docker)](docs/guides/deployment.md)
+
+---
+
+## Contoh Proyek (Examples)
+
+Kami menyediakan beberapa contoh implementasi di dalam direktori `/examples`:
+- `examples/hello-world`: Proyek paling dasar.
+- `examples/rest-api`: Implementasi CRUD dengan JSON.
+- `examples/authentication`: Sistem masuk (*Login*) dengan Sesi Redis.
+- `examples/websocket`: Aplikasi obrolan (*Chat*) waktu nyata.
+
+*(Catatan: Direktori ini akan segera tersedia di pembaruan berikutnya).*
+
+---
+
+## Status Proyek
+
+**Stabilitas**: Stabil / Production-Ready (v1.0).
+
+**Roadmap**:
+- Penambahan dukungan *Authorization* (Gates & Policies).
+- Dukungan *Driver* basis data tambahan.
+- Penyempurnaan dokumentasi lanjutan.
+
+---
+
+## Berkontribusi
+
+Kami sangat menyambut kontribusi dari komunitas! Silakan baca [Panduan Kontribusi](CONTRIBUTING.md) sebelum mengirimkan *Pull Request*.
+
+## Lisensi
+
+Harust dirilis di bawah lisensi [MIT](LICENSE).

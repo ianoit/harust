@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://harust_user:harust_pass@db:5432/harust_db
+      - REDIS_URL=redis://redis:6379/0
+      - APP_KEY=base64:somerandomkey
+      - RUST_LOG=info
+    depends_on:
+      - db
+      - redis
+    restart: always
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=harust_user
+      - POSTGRES_PASSWORD=harust_pass
+      - POSTGRES_DB=harust_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - harust_pg_data:/var/lib/postgresql/data
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - harust_redis_data:/data
+    restart: always
+
+volumes:
+  harust_pg_data:
+  harust_redis_data:

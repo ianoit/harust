@@ -1,0 +1,38 @@
+[package]
+name = "harust-framework"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1.0", features = ["full"] }
+axum = { version = "0.7", features = ["macros"] }
+tower = { version = "0.4", features = ["util", "timeout", "limit"] }
+tower-http = { version = "0.5", features = ["trace", "cors", "catch-panic", "fs"] }
+tower-sessions = "0.12.1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+lettre = { version = "0.11", features = ["tokio1", "tokio1-native-tls", "builder"] }
+rand = "0.8"
+tera = "1.19"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sea-orm = { version = "1", features = ["sqlx-postgres", "sqlx-mysql", "sqlx-sqlite", "runtime-tokio-rustls", "macros", "mock"] }
+validator = { version = "0.16", features = ["derive"] }
+dotenvy = "0.15"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = { version = "0.4", features = ["serde"] }
+async-trait = "0.1"
+thiserror = "1.0"
+clap = { version = "4.4", features = ["derive"] }
+jsonwebtoken = "11.0.0"
+bcrypt = "0.19.3"
+object_store = { version = "0.10", features = ["aws"] }
+bytes = "1.5"
+tokio-cron-scheduler = "0.13"
+http-body-util = "0.1"
+redis = { version = "0.25", features = ["tokio-comp", "connection-manager"] }
+deadpool-redis = "0.15"
+typetag = "0.2"
+time = "0.3"
+rhai = { version = "1.17", features = ["sync"] }
+rustyline = "14.0"

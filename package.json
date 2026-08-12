@@ -1,0 +1,35 @@
+{
+  "name": "harust",
+  "version": "1.0.0",
+  "description": "<div align=\"center\">   <h1>🦀 Harust Framework</h1>   <p><strong>Arsitektur elegan ala Laravel. Kecepatan mematikan ala Rust.</strong></p> </div>",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ianoit/harust.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ianoit/harust/issues"
+  },
+  "homepage": "https://github.com/ianoit/harust#readme",
+  "devDependencies": {
+    "autoprefixer": "^10.5.4",
+    "postcss": "^8.5.26",
+    "tailwindcss": "^4.3.3",
+    "vite": "^8.2.1"
+  },
+  "dependencies": {
+    "@inertiajs/react": "^3.6.1",
+    "@vitejs/plugin-react": "^6.0.5",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  }
+}

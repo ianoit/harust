@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harust + Inertia</title>
+    {{ vite(path="resources/css/app.css") }}
+    {{ vite(path="resources/js/app.jsx") }}
+</head>
+<body class="bg-slate-900 text-white antialiased">
+    <!-- Payload Inertia disuntikkan ke atribut data-page di sini -->
+    <div id="app" data-page='{{ page | safe }}'></div>
+</body>
+</html>

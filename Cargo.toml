@@ -1,42 +1,33 @@
+[workspace]
+members = ["framework"]
+
 [package]
 name = "harust"
 version = "0.1.0"
 edition = "2021"
+publish = false
 
 [dependencies]
-# Async Runtime
+harust-framework = { path = "framework" }
 tokio = { version = "1.0", features = ["full"] }
-
-# HTTP Framework
-axum = { version = "0.7", features = ["macros"] }
+axum = { version = "0.7", features = ["macros", "ws"] }
 tower = { version = "0.4", features = ["util", "timeout", "limit"] }
-tower-http = { version = "0.5", features = ["trace", "cors"] } # Removed "fs"
-
-# Serialization
+tower-http = { version = "0.5", features = ["trace", "cors", "catch-panic"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-
-# ORM (Eloquent Replacement) with Multi-DB Support
-sea-orm = { version = "1", features = [
-    "sqlx-postgres", 
-    "sqlx-mysql", 
-    "sqlx-sqlite", 
-    "runtime-tokio-rustls", 
-    "macros", 
-    "mock"
-] }
-
-# Validation
+sea-orm = { version = "1", features = ["sqlx-postgres", "sqlx-mysql", "sqlx-sqlite", "runtime-tokio-rustls", "macros"] }
+sea-orm-migration = { version = "1", features = ["sqlx-postgres", "sqlx-mysql", "sqlx-sqlite", "runtime-tokio-rustls"] }
 validator = { version = "0.16", features = ["derive"] }
-
-# Utils
 dotenvy = "0.15"
+fake = "2.9"
+rust-i18n = "3"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-chrono = { version = "0.4", features = ["serde"] }
-async-trait = "0.1"
-thiserror = "1.0"
-clap = { version = "4.4", features = ["derive"] } # CLI Artisan
+tracing-appender = "0.2"
+clap = { version = "4.4", features = ["derive"] }
+tera = "1"
+tower-sessions = "0.12"
+async-trait = "0.1.77"
 
 [[bin]]
 name = "harust"
@@ -45,4 +36,3 @@ path = "main.rs"
 [[bin]]
 name = "artisan"
 path = "bin/artisan.rs"
-chrono = { version = "0.4.43", features = ["serde"] }

@@ -1,0 +1,5 @@
+{
+  "welcome": "Welcome to Harust",
+  "description": "The Full-Stack Web Framework with Laravel-like DX and Rust performance.",
+  "greetings": "Hello, %{name}!"
+}
